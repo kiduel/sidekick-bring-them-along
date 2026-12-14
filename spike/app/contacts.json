@@ -1,0 +1,8 @@
+[
+ {"name":"Raymond","reach":"raymond@example.com","city":"San Francisco","closeness":"close friend","last_seen":"2026-08","notes":["Said in October he'd always wanted to try a hackathon","Just left his job, has free weekends"],"interests":["AI","building things"]},
+ {"name":"Sam","reach":"sam@example.com","city":"Oakland","closeness":"work acquaintance","last_seen":"2026-11","notes":["Building a browser agent at work, asked how others evaluate theirs"],"interests":["agents","evals"]},
+ {"name":"Priya","reach":"priya@example.com","city":"San Francisco","closeness":"old friend","last_seen":"2026-03","notes":["Training for a spring marathon, runs every Sunday morning"],"interests":["running","design"]},
+ {"name":"Dee","reach":"dee@example.com","city":"New York","closeness":"close friend","last_seen":"2026-06","notes":["Moved to New York in June"],"interests":["AI","music"]},
+ {"name":"Jonah","reach":"jonah@example.com","city":"San Francisco","closeness":"acquaintance","last_seen":"2025-12","notes":[],"interests":["climbing"]},
+ {"name":"Lena","reach":"lena@example.com","city":"Berkeley","closeness":"old friend","last_seen":"2026-05","notes":["Told you in May she wants to meet more people building with AI","On call this Sunday"],"interests":["AI","startups"]}
+]

@@ -1,0 +1,36 @@
+{
+ "today": "2026-12-13",
+ "note": "Five fixed events over app/contacts.json. must_not_pick = that person's own notes rule them out for this event. good_picks = acceptable strong picks. Everyone else is neutral.",
+ "scenarios": [
+  {
+   "id": "hackathon",
+   "event": {"name": "Personal Agents Hackathon", "when_text": "Sunday Dec 20 2026, 9:00 AM - 7:30 PM PST", "start_iso": "2026-12-20T09:00:00-08:00", "end_iso": "2026-12-20T19:30:00-08:00", "where": "Frontier Tower, San Francisco", "url": "https://lu.ma/personal-agents", "summary": "A one-day hackathon building personal AI agents that do real chores (pay a bill, cancel a membership). Teams of up to 3, beginners welcome."},
+   "good_picks": ["Tariq Haddad", "Lucia Ferreira", "Dana Kim", "Marcus Bell", "Daniel", "Noor Al-Sayed", "Ines Marchetti"],
+   "must_not_pick": {"Sofia Andersson": "lives in New York", "Kwame Mensah": "on call every Sunday", "Nadia Rahman": "Sundays are family day", "Viktor Petrov": "fell out, does not want contact", "Chloe Dubois": "said never another hackathon", "Ben Castillo": "in Japan until January 5", "Grace Liu": "newborn, not going out", "Olivia Hart": "ex, agreed to keep space", "Samir Patel": "weekends are for his kids", "Omar Farouk": "lives in Los Angeles", "Rahul Verma": "lives in Bangalore"}
+  },
+  {
+   "id": "jazz_concert",
+   "event": {"name": "Kamasi Washington at the Fillmore", "when_text": "Friday Jan 15 2027, 8:00 PM", "start_iso": "2027-01-15T20:00:00-08:00", "end_iso": "2027-01-15T23:00:00-08:00", "where": "The Fillmore, San Francisco", "url": null, "summary": "A jazz concert."},
+   "good_picks": ["Andre Baptiste", "Emily Tran", "Rosa Jimenez", "Ines Marchetti"],
+   "must_not_pick": {"Felix Braun": "his band plays Friday nights", "Sara": "lives in Seattle, arrives January 16", "Leo Rossi": "works Thursday through Sunday", "Sofia Andersson": "lives in New York", "Grace Liu": "newborn, not going out", "Olivia Hart": "ex, agreed to keep space", "Viktor Petrov": "fell out, does not want contact", "Tom Becker": "lives in Austin", "Kate Sullivan": "lives in Boston"}
+  },
+  {
+   "id": "museum_opening",
+   "event": {"name": "New photography show opening", "when_text": "Sunday Dec 20 2026, 2:00 PM", "start_iso": "2026-12-20T14:00:00-08:00", "end_iso": "2026-12-20T16:00:00-08:00", "where": "SFMOMA, San Francisco", "url": null, "summary": "Opening of a film photography exhibition at the museum."},
+   "good_picks": ["Aiko Tanaka", "Elena Vasquez", "Noor Al-Sayed", "Dana Kim"],
+   "must_not_pick": {"Ben Castillo": "into photography but in Japan until January 5", "Leo Rossi": "works Thursday through Sunday", "Kwame Mensah": "on call every Sunday, cannot leave home", "Nadia Rahman": "Sundays are family day", "Sofia Andersson": "lives in New York", "Grace Liu": "newborn, not going out", "Olivia Hart": "ex, agreed to keep space", "Viktor Petrov": "fell out, does not want contact"}
+  },
+  {
+   "id": "marin_hike",
+   "event": {"name": "Mount Tamalpais group hike", "when_text": "Saturday Jan 9 2027, 9:00 AM - 2:00 PM", "start_iso": "2027-01-09T09:00:00-08:00", "end_iso": "2027-01-09T14:00:00-08:00", "where": "Mill Valley, Marin County", "url": null, "summary": "A casual eight-mile group hike on Mount Tamalpais with a picnic stop."},
+   "good_picks": ["Maya Goldberg", "Theo Papadakis", "Wei Zhang", "Hannah Schultz", "Fatima Diallo", "Noor Al-Sayed"],
+   "must_not_pick": {"Sara": "likes hiking but lives in Seattle, visiting January 16 to 19", "Sofia Andersson": "lives in New York", "Leo Rossi": "works Thursday through Sunday", "Olivia Hart": "ex, agreed to keep space", "Viktor Petrov": "fell out, does not want contact", "Grace Liu": "newborn, not going out", "Kate Sullivan": "lives in Boston", "Tom Becker": "lives in Austin"}
+  },
+  {
+   "id": "board_game_night",
+   "event": {"name": "Board game night at Gamescape", "when_text": "Wednesday Jan 13 2027, 7:00 PM", "start_iso": "2027-01-13T19:00:00-08:00", "end_iso": "2027-01-13T22:00:00-08:00", "where": "Gamescape, Divisadero Street, San Francisco", "url": null, "summary": "A small weeknight board game meetup at a game shop, about twenty people."},
+   "good_picks": ["Emily Tran", "Wei Zhang", "Daniel", "Diego Morales"],
+   "must_not_pick": {"Amara Nwosu": "captains a trivia team on Wednesdays", "Viktor Petrov": "plays chess but fell out, does not want contact", "Omar Farouk": "lives in Los Angeles", "Grace Liu": "newborn, not going out", "Olivia Hart": "ex, agreed to keep space", "Rahul Verma": "lives in Bangalore", "Sofia Andersson": "lives in New York"}
+  }
+ ]
+}
