@@ -39,7 +39,7 @@ class Brain:
             return self
         from smol import ConnectOptions, CredentialSpec, ExecOptions, Machine, MachineConfig, MountSpec, ResourceSpec
         cfg = MachineConfig(
-            image="python:3.12-slim",
+            image=os.environ.get("BRAIN_IMAGE", "public.ecr.aws/docker/library/python:3.12-slim"),
             resources=ResourceSpec(cpus=2, memory_mb=2048, allow_hosts=RUNTIME_HOSTS + INSTALL_HOSTS),
             mounts=[MountSpec(source=str(APP), target="/app", read_only=True)],
             env={"TRACEROOT_API_KEY": os.environ["TRACEROOT_API_KEY"], "OWNER_NAME": self.owner,

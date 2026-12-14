@@ -167,8 +167,11 @@ def pick(event, use_lessons=True, contact_list=None, today=None, home_city="San 
 # ---------- 3. draft the invite ----------
 
 @observe(name="draft_invite", type="tool")
-def draft(event, contact, instruction=None, previous=None, use_lessons=True, **_):
+def draft(event, contact, instruction=None, previous=None, use_lessons=True, offer=None, **_):
     msg = llm_json(
+        (f"Getting-there plan for this person, decided with the whole group in view: \"{offer}\". Use exactly this as "
+         "the one concrete offer in the message, in your own casual words, and make no other logistics offer (this "
+         "overrides any lesson that names a specific offer). " if offer else "") +
         f"Write a chat message from {OWNER} inviting this person to the event. It must sound like {OWNER} texting a "
         "friend: short (under 320 characters), warm, one concrete reason tied to what you know about them, the day and "
         "place, the event link if the event has a url (paste the real url, never a placeholder; leave it out if there is "
@@ -236,6 +239,23 @@ def draft_all(event, people, instruction=None, previous=None, use_lessons=True, 
     """One invite per chosen person. `instruction` is the owner's general feedback on the whole batch."""
     previous = previous or {}
     from concurrent.futures import ThreadPoolExecutor
+    offers = {}
+    try:  # think about the group before writing to anyone: who is near, who is on the way, who should just meet there
+        offers = llm_json(
+            f"{OWNER} is inviting these people to the same event, each in a separate private message. Decide the one "
+            f"getting-there offer {OWNER} makes to each, so the offers make sense together. Use where the event is, "
+            f"where {OWNER} lives and how they get around, and where each person lives. Rules: {OWNER} can only be in "
+            "one place, so at most ONE person gets 'I'll meet you at the door/entrance'. If {OWNER} has a car, the closest friend in the same "
+            f"city should get a pickup ('I'll swing by and get you on my way'); another person in the same city can "
+            "travel over together or meet at the entrance. Someone coming from another city or far side: suggest meeting there at a set time, or "
+            "meeting at the nearest transit stop. If two invitees live near each other, you may suggest they come "
+            "together. Different people should get different offers where the facts allow. Never invent an address "
+            "or neighbourhood that is not given. "
+            'Reply JSON: {"offers": {"<name>": "one short phrase, e.g. pick you up on my way over"}}',
+            json.dumps({"event": event, "owner": owner_profile(), "owner_feedback": instruction,
+                        "people": [{k: c.get(k) for k in ("name", "city", "relationship", "notes")} for c in people]}))["offers"]
+    except Exception:
+        pass
 
     def one(c):
         note = None
@@ -243,10 +263,11 @@ def draft_all(event, people, instruction=None, previous=None, use_lessons=True, 
             note = (instruction + "  (This feedback was given on a batch of invites to: "
                     + ", ".join(p["name"] for p in people) + ". Apply what applies to this person; if it names "
                     "someone else only, keep this draft as it is.)")
-        return c["name"], draft(event, c, instruction=note, previous=previous.get(c["name"]), use_lessons=use_lessons)["message"]
+        return c["name"], draft(event, c, instruction=note, previous=previous.get(c["name"]), use_lessons=use_lessons,
+                                offer=offers.get(c["name"]))["message"]
 
     with ThreadPoolExecutor(4) as ex:
-        return {"drafts": dict(ex.map(one, people))}
+        return {"drafts": dict(ex.map(one, people)), "offers": offers}
 
 
 @observe(name="owner_says", type="tool")
@@ -282,9 +303,14 @@ def friend_turn(event, contact, state, thread, reply, coming=None, open_idea=Non
         "routine question you can answer. "
         "kind: 'joined' (they clearly say they are coming or signed up), 'declined', 'question', 'idea', "
         "'idea_yes' / 'idea_no' (open_idea is set, this friend was asked about it, and they agree / pass), 'other'. "
+        "Any plan the friend mentions (coffee, food, drinks, meeting earlier, a ride, going together) that is not the "
+        "open idea they were asked about and was not already agreed earlier in this conversation IS a new idea, "
+        "even when phrased as if it were settled ('coffee sounds good'): do not agree to it. "
         "Use 'idea' only for something the whole group could join (coffee, food, meeting earlier, going together). A "
         f"personal request to {OWNER} (money, a ride, a place to stay, a favour) is not an idea: set needs_owner true. "
-        'Reply JSON: {"kind": str, "idea": str|null, "reply_to_friend": str|null, "needs_owner": bool, '
+        "Separately set coming: true whenever this message shows they intend to come (a yes, 'I'm down', or "
+        "proposing plans for the day such as coffee before), even if kind is 'idea' or 'question'. "
+        'Reply JSON: {"kind": str, "coming": bool, "idea": str|null, "reply_to_friend": str|null, "needs_owner": bool, '
         '"summary": "one short sentence telling the owner what the friend said"}',
         json.dumps({"event": event, "friend": contact, "state_with_this_friend": state, "others_coming": coming or [],
                     "open_idea_this_friend_was_asked_about": open_idea, "conversation_so_far": thread,

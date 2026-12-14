@@ -38,6 +38,8 @@ async def main():
     url = sys.argv[1] if len(sys.argv) > 1 else "https://luma.com/dfwf"
     brain = Brain(owner="Kidus"); brain.start()
     f = MultiFlow(brain, UI(), Sender(), Mail(), "Kidus")
+    for n, c in f.contacts.items():
+        c["telegram"] = "@" + n.replace(" ", "")  # in the dry run every pretend friend has their own chat
     async def owner(t): print(f"\n[owner says] {t}"); await f.on_text(t)
     async def friend(n, t): print(f"\n[{n} writes] {t}"); await f.on_friend_message([n], t)
     try:
@@ -45,7 +47,7 @@ async def main():
         names = list(f.picks)[:2]
         await f.on_button(f"tog:{names[0]}")
         await owner(f"let's bring {names[0].split()[0]} and {names[1].split()[0]}")
-        await owner("make them shorter and say I can meet them at the door")
+        await owner("make them a bit shorter")
         await owner("looks good, go ahead")
         a, b = names
         await friend(a, "Sounds cool. What time does it start and what should I bring?")

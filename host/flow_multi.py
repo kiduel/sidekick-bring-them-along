@@ -304,7 +304,7 @@ class MultiFlow:
                 await self.send_to(name, answer)
             return await self.ui.say(f"{fn} can't make it. I've closed that one out.")
 
-        if kind == "joined" and p["state"] == "invited":
+        if (kind == "joined" or r.get("coming")) and kind != "declined" and p["state"] == "invited":
             p["state"] = "joined"
             cal = await self.add_to_calendar(name)
             if auto:
@@ -312,7 +312,7 @@ class MultiFlow:
                                        "need to show up: day, time, place, and anything the event facts say to bring or do "
                                        "beforehand. Mention who else is coming, by first name, if anyone. If they also suggested "
                                        "something new, do not accept or refuse it; say you will get back to them on that."
-                                       + (f" Also answer this: {answer}" if answer else ""))
+                                       + (f" Also answer this: {answer}" if answer and not new_idea else ""))
             lines.append(f"{fn} is in. {cal}" + (" I sent the details they need." if auto else ""))
         elif kind in ("idea_yes", "idea_no") and idea:
             idea["answers"][name] = kind == "idea_yes"
@@ -329,7 +329,7 @@ class MultiFlow:
 
         if new_idea:
             self.idea = {"text": new_idea, "by": name, "status": "pending", "asked": [], "answers": {}}
-            if answer and auto and kind != "joined":
+            if answer and auto and p["state"] != "joined":
                 await self.send_to(name, answer)
             lines.append(f"{said}\nNew idea from {fn}: {new_idea}\nDo you want to do it? If yes, I'll tell {fn} and ask the others if they want in.")
             return await self.ui.say("\n\n".join(lines), [[("Yes, do it", "idea:yes"), ("No", "idea:no")]])
@@ -371,7 +371,7 @@ class MultiFlow:
     async def owner_answers(self, text):
         """The owner's answer to something a friend asked; the agent phrases it and passes it on."""
         name, self.pending_q = self.pending_q, None
-        msg = await self.write(name, f"Answer their last message with what {self.owner} just said, keeping {self.owner}'s meaning "
+        msg = await self.write(name, f"Answer their last message with what {self.owner} just said, written straight to the friend (the friend is 'you'), keeping {self.owner}'s meaning "
                                      f"exactly: \"{text}\"")
         await self.ui.say(f"Passed on to {self.first(name)}: \"{msg}\"")
 
