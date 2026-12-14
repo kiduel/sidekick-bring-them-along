@@ -33,6 +33,8 @@ plan around the event.
 
 The bot runs `host/flow_multi.py`; `host/flow.py` is the earlier one-friend version the eval was built on.
 
+- **Two triggers.** A signup confirmation email, or a plan the owner adds to their own Google Calendar
+  ("Hiking, Saturday 9am"). For a calendar plan, friends who say yes are added as guests to that same event.
 - **Picks with a memory.** Each suggestion says why the friend would want this and why the owner would enjoy
   bringing them, from the contacts file and `app/owner.md`. Up to three people it skipped on purpose are listed
   with the fact that ruled them out.

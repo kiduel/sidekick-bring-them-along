@@ -237,12 +237,34 @@ async def main():
         elif force:
             await ui.say("No event confirmation in your inbox from the last two days.")
 
+    seen_plans = set()
+
+    async def check_calendar():
+        """A new thing the owner put on their own Google Calendar is a trigger too (no email needed)."""
+        if not (mail.connected() and mail.calendar_connected()) or flow.stage != "idle":
+            return  # never interrupt a run in progress; the plan stays unseen and is picked up afterwards
+        try:
+            plans = await asyncio.to_thread(mail.upcoming_own_plans)
+        except Exception as e:
+            return print("calendar check failed:", type(e).__name__, str(e)[:140], flush=True)
+        fresh = [p for p in plans if p["id"] not in seen_plans]
+        seen_plans.update(p["id"] for p in plans)
+        if fresh:
+            print(time.strftime("calendar check %H:%M:%S:"), len(fresh), "new plan(s) on the calendar", flush=True)
+            await flow.on_calendar_plan(fresh[0])
+
     async def mail_loop():
         if mail.connected():
             seen.update(m["id"] for m in await asyncio.to_thread(mail.find_confirmations))  # old mail is not news
+            if mail.calendar_connected():
+                try:
+                    seen_plans.update(p["id"] for p in await asyncio.to_thread(mail.upcoming_own_plans))  # nor are old plans
+                except Exception as e:
+                    print("calendar baseline failed:", type(e).__name__, str(e)[:140], flush=True)
         while True:
             await asyncio.sleep(POLL_SECONDS)
             await step(check_mail())
+            await step(check_calendar())
 
     async def telegram_loop():
         offset = owner.get("offset", 0)

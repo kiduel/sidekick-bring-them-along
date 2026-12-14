@@ -95,13 +95,29 @@ class MultiFlow:
         ev = await self.ask("understand_signup", email=email, url=url, asked=asked, today=dt.date.today().isoformat())
         if not ev.get("is_event_signup"):
             return await self.ui.say("That doesn't look like an event signup, so I'm leaving it alone.")
+        await self.propose(ev)
+
+    async def on_calendar_plan(self, item):
+        """The owner put something on their own calendar (no email, no signup). Same chore: who should come along?"""
+        start = dt.datetime.fromisoformat(item["start_iso"])
+        when = start.strftime("%A, %B %-d") + (" (all day)" if item["all_day"] else start.strftime(", %-I:%M %p"))
+        await self.ui.say(f"Spotted something new on your calendar: \"{item['name']}\", {when}. Let me think about who'd make it better...")
+        ev = {"name": item["name"], "when_text": when, "where": item["where"] or "place not set yet", "url": "",
+              "start_iso": item["start_iso"], "end_iso": item["end_iso"], "details": item["notes"][:600],
+              "summary": f"A plan {self.owner} put on their own calendar, not a ticketed event: {item['name']}. "
+                         "Nobody needs to sign up anywhere; a friend just says yes."}
+        await self.propose(ev, calendar_id=item["id"])
+
+    async def propose(self, ev, calendar_id=None):
         self.reset()
+        self.calendar_id = calendar_id  # for a plan already on the calendar, friends are added to that same event
         self.event, self.stage = ev, "picking"
         res = await self.ask("pick", event=ev, today=dt.date.today().isoformat())
         picks = res["picks"]
         self.picks = {p["name"]: p["reason"] for p in picks if p["name"] in self.contacts}
         opener = (res.get("opener") or f"You're in for {ev['name']}. Nice.").strip()
         head = f"{opener}\n\n{ev['name']}\n{ev['when_text']} · {ev['where']}\n\n"
+        ev = self.event
         if not self.picks:
             self.stage = "idle"
             return await self.ui.say(f"You're in for {ev['name']}.\n\nHonestly, nobody in your contacts jumps out for this one, and I'd rather suggest no one than push a weak invite. Go enjoy it.")

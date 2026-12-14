@@ -69,9 +69,32 @@ def create_calendar_event(event, attendee_emails, note=""):
         "start": {"dateTime": event["start_iso"]},
         "end": {"dateTime": event["end_iso"]},
         "attendees": [{"email": e} for e in attendee_emails],
+        "extendedProperties": {"private": {"sidekick": "1"}},  # so the agent never mistakes its own event for a new plan
     }
     made = cal.events().insert(calendarId="primary", body=body, sendUpdates="all").execute()
     return {"id": made["id"], "link": made.get("htmlLink")}
+
+
+def upcoming_own_plans(days=21):
+    """Things the owner put on their own calendar themselves: upcoming, not recurring, no guests yet, not made by the agent."""
+    import datetime as dt
+    cal = build("calendar", "v3", credentials=_creds(), cache_discovery=False)
+    now = dt.datetime.now(dt.timezone.utc)
+    items = cal.events().list(calendarId="primary", timeMin=now.isoformat(), timeMax=(now + dt.timedelta(days=days)).isoformat(),
+                              singleEvents=True, orderBy="startTime", maxResults=50).execute().get("items", [])
+    out = []
+    for e in items:
+        if (e.get("status") == "cancelled" or e.get("recurringEventId") or e.get("attendees")
+                or not (e.get("creator") or {}).get("self")
+                or (e.get("extendedProperties") or {}).get("private", {}).get("sidekick")
+                or e.get("eventType", "default") != "default" or not e.get("summary")):
+            continue
+        all_day = "date" in e["start"]
+        start = e["start"].get("dateTime") or e["start"]["date"] + "T09:00:00"
+        end = e["end"].get("dateTime") or e["start"]["date"] + "T17:00:00"
+        out.append({"id": e["id"], "name": e["summary"], "where": e.get("location") or "", "notes": e.get("description") or "",
+                    "start_iso": start, "end_iso": end, "all_day": all_day, "created": e.get("created", "")})
+    return out
 
 
 def add_calendar_guests(event_id, emails):
